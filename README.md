@@ -41,8 +41,24 @@ Claude  →  Tech, 1 Sep → 1 Dec
 | `set_ticker` | Fix a holding's Yahoo symbol or theme |
 
 **100 % local.** Your export stays on your computer. The only outgoing requests are price lookups
-to Yahoo Finance (symbols only, nothing personal). When you use the MCP server, the answers the
-tools return are sent to Claude as part of your conversation, like anything else you ask Claude.
+to Yahoo Finance (symbols only, nothing personal).
+
+### ⚠️ Never put your export in the Claude chat
+
+Your Trade Republic CSV contains IBANs and the names of people you paid or were paid by.
+
+- ✅ Tell Claude **where the file is**: *"Load my export, it's in Downloads, export.csv"*.
+  The MCP server reads it locally; the file itself never goes to Claude.
+- ✅ Or drop the file on the **dashboard** in your browser (http://127.0.0.1:8765), which runs on your computer only.
+- ❌ Do **not** attach, drag or paste the CSV into the Claude chat: that uploads all of it, IBANs included.
+
+The MCP server tells Claude these rules when it connects: Claude asks for the file's location, refuses
+to load pasted CSV content, and the tools never return IBANs or account numbers. What the tools *do*
+return (amounts, holdings, merchant and payee names) goes to Claude as part of your conversation,
+like anything else you ask it.
+
+This is a personal, open-source tool provided as is (see [License](#license)). You are responsible for
+what you share with Claude or anyone else.
 
 ---
 
@@ -73,7 +89,9 @@ http://127.0.0.1:8765. Keep the window open while you use it; closing it stops t
 ### 4. Load your export
 
 In the Trade Republic app, export your transactions as CSV (the menu location depends on the app version).
-Drop the file on the dashboard (or click "Nouvel export CSV"). Everything is computed: positions, prices, history.
+Save it on your computer, then drop it on the dashboard (or click "Nouvel export CSV"), or tell Claude
+where it is saved. Never attach it in the Claude chat ([why](#️-never-put-your-export-in-the-claude-chat)).
+Everything is computed: positions, prices, history.
 
 Then open `data/tickers.csv` to check the symbols found automatically and fill in the `groupe` column
 (your themes: Tech, Gold, Crypto…). See [Ticker table](#ticker-table).
@@ -123,7 +141,7 @@ claude mcp add tr-portfolio -- /Users/YOU/tr-portfolio-intelligence/.venv/bin/py
 ### Things to ask
 
 - "Give me a summary of my portfolio."
-- "Load my new export from Downloads/export.csv."
+- "Load my new export, it's in Downloads/export.csv." (the path, never the file itself)
 - "How much have I put into NVIDIA, and what is it worth now?"
 - "What did the market do to my portfolio this month, excluding my deposits?"
 - "Which theme lost the most since June?"

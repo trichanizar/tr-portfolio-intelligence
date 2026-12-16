@@ -27,10 +27,21 @@ from mcp.server.fastmcp import FastMCP  # noqa: E402
 from tracker import serve, tickers  # noqa: E402
 from tracker.flows import load_flows  # noqa: E402
 
-mcp = FastMCP("TR Portfolio Intelligence")
+PRIVACY = """Privacy rules for this server (always apply):
+- The user's Trade Republic export contains bank details (IBANs, names of people they paid or were paid by).
+  It must stay on the user's computer. Never ask the user to paste, upload or attach the CSV in the chat.
+- To load an export, ask for the file's location on disk (e.g. "Downloads/export.csv") and call load_export
+  with that path, or tell the user to drop the file on the local dashboard (http://127.0.0.1:8765).
+- If the user attaches or pastes the CSV in the chat anyway: do not read, analyse, summarise or quote its rows,
+  and do not pass its content to any tool. Tell them it should not be shared in the chat, ask where the file is
+  saved on their computer, and suggest removing the attachment from the conversation.
+- Never ask for or repeat IBANs or account numbers. Answer from these tools, which never return them."""
+
+mcp = FastMCP("TR Portfolio Intelligence", instructions=PRIVACY)
 PF = ROOT / "public" / "portfolio.json"
-NO_DATA = ("No portfolio yet. Export your transactions as CSV from the Trade Republic app, "
-           "then call load_export with the file path (or drop it on the dashboard).")
+NO_DATA = ("No portfolio yet. Ask the user to export their transactions as CSV from the Trade Republic app, "
+           "save it on their computer and tell you where it is, then call load_export with that path "
+           "(or drop the file on the dashboard). Do not ask them to attach the file in the chat: it contains IBANs.")
 
 
 # ---------- helpers ----------
@@ -298,14 +309,28 @@ def spending(start: str = "", end: str = "", flow: str = "Dépenses", category: 
 
 @mcp.tool()
 def load_export(csv_path: str) -> str:
-    """Load a Trade Republic transactions export (CSV) and recompute everything: positions, prices,
-    history and spending. The previous export is kept as data/transactions.previous.csv.
+    """Load a Trade Republic transactions export (CSV) from the user's disk and recompute everything:
+    positions, prices, history and spending. The file is read locally and never sent to the chat.
+    The previous export is kept as data/transactions.previous.csv.
     New ISINs are matched to Yahoo Finance symbols automatically (check them with list_positions).
 
+    Only a file path is accepted. Never pass the file's content, and never ask the user to attach or
+    paste the CSV in the chat (it contains IBANs): ask where the file is saved instead.
+
     Args:
-        csv_path: full path of the CSV file, e.g. '/Users/me/Downloads/export.csv' or 'C:\\Users\\me\\Downloads\\export.csv'.
+        csv_path: path of the CSV file on the user's computer, e.g. '~/Downloads/export.csv' or
+                  'C:\\Users\\me\\Downloads\\export.csv'.
     """
-    path = Path(csv_path).expanduser()
+    if "\n" in csv_path or csv_path.count(",") > 3 or len(csv_path) > 1000:
+        return ("Refused: this looks like the content of the export, not a file path. The export must not be "
+                "shared in the chat. Ask the user where the file is saved on their computer and pass that path, "
+                "or have them drop it on the local dashboard. Suggest they remove the pasted content from the chat.")
+    path = Path(csv_path.strip().strip('"').strip("'")).expanduser()
+    if not path.is_absolute():
+        for base in (Path.home(), Path.home() / "Downloads"):
+            if (base / path).is_file():
+                path = base / path
+                break
     if not path.is_file():
         return f"File not found: {path}"
     error = serve.save_export(path.read_text(encoding="utf-8-sig"))
