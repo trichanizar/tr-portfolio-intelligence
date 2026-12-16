@@ -1,0 +1,19 @@
+# Your personal data: never committed
+data/
+*.csv
+public/portfolio.json
+*.parquet
+tests/test_my_*.py
+config.toml
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
