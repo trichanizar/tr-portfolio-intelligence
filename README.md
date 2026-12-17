@@ -88,13 +88,40 @@ http://127.0.0.1:8765. Keep the window open while you use it; closing it stops t
 
 ### 4. Load your export
 
-In the Trade Republic app, export your transactions as CSV (the menu location depends on the app version).
+Export your transactions from Trade Republic as CSV ([how](#export-your-transactions-from-trade-republic)).
 Save it on your computer, then drop it on the dashboard (or click "Nouvel export CSV"), or tell Claude
 where it is saved. Never attach it in the Claude chat ([why](#️-never-put-your-export-in-the-claude-chat)).
 Everything is computed: positions, prices, history.
 
 Then open `data/tickers.csv` to check the symbols found automatically and fill in the `groupe` column
 (your themes: Tech, Gold, Crypto…). See [Ticker table](#ticker-table).
+
+### Export your transactions from Trade Republic
+
+Trade Republic has offered a CSV transaction export since April 2026. It covers both your securities
+account and your cash account (card payments, transfers, interest).
+
+**In the mobile app**
+1. Open the app and tap your **profile** (top right).
+2. Go to **Account statements** (FR: *Relevés*, DE: *Kontoauszüge*).
+3. Tap **Transaction export** (FR: *Export des transactions*, DE: *Transaktionsexport*).
+4. Pick the **start and end dates**, then create the file and save it (Files on iPhone, Downloads on Android),
+   or share it to your computer.
+
+**In the web app** (app.traderepublic.com): same path, under your profile › account statements ›
+transaction export. Downloading straight to your computer is the easiest route.
+
+Menu names move a little between app versions and languages; if you don't see them, look for
+"statements" or "export" in your profile settings.
+
+**Tips**
+- **Always export your full history**, from your account opening date to today. Each new export
+  *replaces* the previous one (it is not merged), and holdings are rebuilt from every buy and sell:
+  a partial export gives wrong share counts and average prices.
+- Keep the file as it is: don't open and re-save it in Excel, which can change the separators and break the import.
+- The file name depends on your language (e.g. `Exportation de transactions.csv`); any name works.
+- The file contains IBANs and the names of people you paid: keep it on your computer only
+  ([see above](#️-never-put-your-export-in-the-claude-chat)).
 
 ---
 
